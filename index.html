@@ -1,0 +1,1192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Cheetah's World</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 24px 14px 36px;
+      background-color: #f6f1e7;
+      color: #000000;
+      font-family: Arial, Helvetica, sans-serif;
+      line-height: 1.4;
+      min-height: 100vh;
+    }
+
+    .bg-photo {
+      position: fixed;
+      inset: 0;
+      background-image: url("https://commons.wikimedia.org/wiki/Special:FilePath/Serengeti-Landscape-2012.JPG?width=1600");
+      background-size: cover;
+      background-position: center;
+      z-index: -2;
+    }
+
+    .bg-wash {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(246, 241, 231, 0.46);
+      z-index: -1;
+    }
+
+    .page {
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .header-box {
+      display: inline-block;
+      padding: 12px 22px;
+      background-color: rgba(246, 241, 231, 0.80);
+      border: 1.5px solid rgba(34, 34, 34, 0.50);
+      -webkit-backdrop-filter: blur(2px);
+      backdrop-filter: blur(2px);
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: 30px;
+      font-weight: bold;
+      color: #000000;
+    }
+
+    .subtitle {
+      margin: 0 0 8px;
+      font-size: 15px;
+      color: #000000;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px 16px;
+      font-size: 12px;
+      color: #222222;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .swatch {
+      display: inline-block;
+      width: 11px;
+      height: 11px;
+      border: 2px solid #4a4033;
+      background-color: #f8f4eb;
+    }
+
+    .swatch-threat {
+      border-color: #8c2f2f;
+      background-color: #faeeeb;
+    }
+
+    .swatch-help {
+      border-color: #3b6337;
+      background-color: #f0f7ee;
+    }
+
+    .map-wrap {
+      position: relative;
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 8px 0 28px;
+    }
+
+    .map-lines {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 2;
+      overflow: visible;
+    }
+
+    .map-grid {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 68px 56px;
+      align-items: center;
+      justify-items: center;
+    }
+
+    .box {
+      width: 100%;
+      max-width: 166px;
+      min-height: 60px;
+      padding: 10px 8px;
+      background-color: rgba(248, 244, 235, 0.78);
+      color: #000000;
+      border: 2px solid rgba(74, 64, 51, 0.80);
+      -webkit-backdrop-filter: blur(2px);
+      backdrop-filter: blur(2px);
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: bold;
+      text-align: center;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .box:hover,
+    .box:focus-visible {
+      background-color: rgba(248, 244, 235, 0.96);
+      outline: 2px solid #000000;
+      outline-offset: 2px;
+    }
+
+    .box-center {
+      background-color: rgba(235, 224, 200, 0.88);
+      border: 2.5px solid #111111;
+      font-size: 18px;
+      min-height: 70px;
+    }
+
+    .box-center:hover,
+    .box-center:focus-visible {
+      background-color: rgba(235, 224, 200, 0.98);
+    }
+
+    .box-threat {
+      background-color: rgba(250, 238, 235, 0.78);
+      border-color: #8c2f2f;
+    }
+
+    .box-threat:hover,
+    .box-threat:focus-visible {
+      background-color: rgba(250, 238, 235, 0.96);
+    }
+
+    .box-help {
+      background-color: rgba(240, 247, 238, 0.78);
+      border-color: #3b6337;
+    }
+
+    .box-help:hover,
+    .box-help:focus-visible {
+      background-color: rgba(240, 247, 238, 0.96);
+    }
+
+    .box.is-dimmed {
+      opacity: 0.32;
+    }
+
+    .box.is-highlighted {
+      opacity: 1;
+      outline: 3px solid #000000;
+      outline-offset: 2px;
+      background-color: rgba(255, 255, 255, 0.94);
+    }
+
+    .box.is-removed {
+      opacity: 0.45;
+      border-style: dashed;
+      text-decoration: line-through;
+    }
+
+    .whatif-panel {
+      max-width: 740px;
+      margin: 14px auto 0;
+      padding: 12px 14px;
+      background-color: rgba(246, 241, 231, 0.84);
+      border: 1.5px solid rgba(34, 34, 34, 0.55);
+      -webkit-backdrop-filter: blur(2px);
+      backdrop-filter: blur(2px);
+    }
+
+    .whatif-title {
+      margin: 0 0 8px;
+      font-size: 14px;
+      font-weight: bold;
+      color: #000000;
+    }
+
+    .whatif-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .whatif-btn {
+      padding: 7px 11px;
+      background-color: #ffffff;
+      color: #000000;
+      border: 1.5px solid #333333;
+      font-family: inherit;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .whatif-btn:hover,
+    .whatif-btn:focus-visible {
+      background-color: #eae0cc;
+      outline: 2px solid #000000;
+      outline-offset: 1px;
+    }
+
+    .whatif-btn.is-active {
+      background-color: #222222;
+      color: #ffffff;
+      border-color: #000000;
+    }
+
+    .whatif-reset {
+      background-color: #ebe3d3;
+    }
+
+    .whatif-result {
+      margin-top: 10px;
+      padding: 10px 12px;
+      background-color: #ffffff;
+      border: 1.5px solid #333333;
+      font-size: 14px;
+      line-height: 1.45;
+      color: #111111;
+    }
+
+    .footer-info {
+      max-width: 740px;
+      margin: 16px auto 0;
+      text-align: center;
+      font-size: 11px;
+      color: #333333;
+    }
+
+    .sources-box {
+      display: inline-block;
+      max-width: 740px;
+      width: 100%;
+      margin-bottom: 10px;
+      text-align: left;
+      background-color: rgba(246, 241, 231, 0.80);
+      border: 1px solid rgba(34, 34, 34, 0.40);
+      padding: 6px 10px;
+    }
+
+    .sources-box summary {
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 12px;
+      color: #111111;
+    }
+
+    .sources-list {
+      margin: 8px 0 2px;
+      padding-left: 18px;
+      font-size: 11px;
+      line-height: 1.4;
+      color: #222222;
+    }
+
+    .bg-credit {
+      margin: 4px 0 0;
+      font-size: 11px;
+    }
+
+    .bg-credit a {
+      color: #333333;
+      background-color: rgba(246, 241, 231, 0.72);
+      padding: 2px 6px;
+      text-decoration: underline;
+    }
+
+    .bg-credit a:hover {
+      color: #000000;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(0, 0, 0, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.2s ease, visibility 0.2s ease;
+    }
+
+    .modal-backdrop.is-open {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .modal-card {
+      background-color: #ffffff;
+      color: #000000;
+      border: 2px solid #000000;
+      width: 100%;
+      max-width: 700px;
+      max-height: 92vh;
+      overflow-y: auto;
+      padding: 14px;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 21px;
+      font-weight: bold;
+      color: #000000;
+    }
+
+    .close-btn {
+      width: 34px;
+      height: 34px;
+      padding: 0;
+      background-color: #ffffff;
+      color: #000000;
+      border: 2px solid #222222;
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .close-btn:hover,
+    .close-btn:focus-visible {
+      background-color: #ebe3d3;
+      outline: 2px solid #000000;
+      outline-offset: 2px;
+    }
+
+    .photo-stage {
+      background-color: #1a1a1a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 220px;
+      text-align: center;
+    }
+
+    .photo-wrap {
+      position: relative;
+      display: inline-block;
+      max-width: 100%;
+    }
+
+    .photo-wrap.is-loading,
+    .photo-wrap.is-error {
+      min-width: 280px;
+      min-height: 200px;
+    }
+
+    .photo-wrap img {
+      display: block;
+      width: auto;
+      height: auto;
+      max-width: 100%;
+      max-height: 62vh;
+    }
+
+    .photo-status {
+      color: #ffffff;
+      font-size: 14px;
+      padding: 28px 16px 96px;
+    }
+
+    .photo-caption {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: rgba(0, 0, 0, 0.72);
+      color: #ffffff;
+      padding: 12px 14px;
+      font-size: 16px;
+      line-height: 1.4;
+      text-align: left;
+    }
+
+    .photo-credit {
+      margin: 8px 0 0;
+      font-size: 12px;
+      color: #666666;
+      text-align: left;
+    }
+
+    .photo-credit a {
+      color: #666666;
+      text-decoration: underline;
+    }
+
+    .photo-credit a:hover {
+      color: #000000;
+    }
+
+    .speed-box {
+      margin-top: 12px;
+      padding: 10px 12px;
+      background-color: #f6f1e7;
+      border: 1.5px solid #333333;
+      text-align: left;
+    }
+
+    .speed-title {
+      margin: 0 0 8px;
+      font-size: 13px;
+      font-weight: bold;
+      color: #000000;
+    }
+
+    .speed-row {
+      margin-bottom: 7px;
+    }
+
+    .speed-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      margin-bottom: 3px;
+      color: #111111;
+    }
+
+    .speed-track {
+      width: 100%;
+      height: 12px;
+      background-color: #e2dac9;
+      border: 1px solid #444444;
+    }
+
+    .speed-fill {
+      height: 100%;
+    }
+
+    .speed-note {
+      margin: 8px 0 0;
+      font-size: 12px;
+      color: #333333;
+    }
+
+    .sound-header-wrap {
+      margin-top: 10px;
+    }
+
+    .sound-btn {
+      padding: 6px 12px;
+      background-color: #ffffff;
+      color: #000000;
+      border: 1.5px solid #222222;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .sound-btn:hover,
+    .sound-btn:focus-visible {
+      background-color: #eae0cc;
+      outline: 2px solid #000000;
+      outline-offset: 1px;
+    }
+
+    .sound-btn.is-playing {
+      background-color: #222222;
+      color: #ffffff;
+      border-color: #000000;
+    }
+
+    .sound-box {
+      margin-top: 12px;
+      padding: 10px 12px;
+      background-color: #f6f1e7;
+      border: 1.5px solid #333333;
+      text-align: left;
+    }
+
+    .sound-note {
+      margin: 8px 0 4px;
+      font-size: 12px;
+      color: #111111;
+    }
+
+    .sound-credit {
+      margin: 0;
+      font-size: 11px;
+      color: #666666;
+    }
+
+    .sound-credit a {
+      color: #666666;
+      text-decoration: underline;
+    }
+
+    .sound-credit a:hover {
+      color: #000000;
+    }
+
+    @media (max-width: 599px) {
+      body {
+        padding: 16px 8px 26px;
+      }
+
+      header {
+        margin-bottom: 16px;
+      }
+
+      .header-box {
+        padding: 10px 12px;
+      }
+
+      h1 {
+        font-size: 24px;
+      }
+
+      .subtitle {
+        font-size: 14px;
+      }
+
+      .legend {
+        font-size: 11px;
+        gap: 6px 10px;
+      }
+
+      .map-wrap {
+        padding: 4px 0 34px;
+      }
+
+      .map-grid {
+        gap: 44px 28px;
+      }
+
+      .box {
+        min-height: 48px;
+        padding: 6px 3px;
+        font-size: 12px;
+      }
+
+      .box-center {
+        min-height: 54px;
+        font-size: 14px;
+      }
+
+      .whatif-btn {
+        font-size: 12px;
+        padding: 6px 9px;
+      }
+
+      .whatif-result {
+        font-size: 13px;
+      }
+
+      .modal-card {
+        padding: 10px;
+      }
+
+      .modal-title {
+        font-size: 18px;
+      }
+
+      .photo-caption {
+        padding: 8px 10px;
+        font-size: 12.5px;
+        line-height: 1.3;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-photo" aria-hidden="true"></div>
+  <div class="bg-wash" aria-hidden="true"></div>
+
+  <main class="page">
+    <header>
+      <div class="header-box">
+        <h1>The Cheetah's World</h1>
+        <p class="subtitle">Click a box to learn how it connects to the cheetah.</p>
+        <div class="legend" aria-label="Map color key">
+          <span class="legend-item"><span class="swatch"></span>Cheetah traits</span>
+          <span class="legend-item"><span class="swatch swatch-threat"></span>Threat</span>
+          <span class="legend-item"><span class="swatch swatch-help"></span>Prey or protection</span>
+        </div>
+        <div class="sound-header-wrap">
+          <button type="button" class="sound-btn" id="headerSoundBtn">Hear cheetah sounds</button>
+        </div>
+      </div>
+    </header>
+
+    <section class="map-wrap" id="mapWrap" aria-label="Cheetah concept map">
+      <svg class="map-lines" id="mapLines" aria-hidden="true"></svg>
+      <div class="map-grid" id="mapGrid"></div>
+    </section>
+
+    <section class="whatif-panel" aria-label="What if scenarios">
+      <p class="whatif-title">What if something changes?</p>
+      <div class="whatif-buttons">
+        <button type="button" class="whatif-btn" data-scenario="no-lions">What if lions disappeared?</button>
+        <button type="button" class="whatif-btn" data-scenario="more-farms">What if farms expand?</button>
+        <button type="button" class="whatif-btn" data-scenario="more-dogs">What if more farms get guard dogs?</button>
+        <button type="button" class="whatif-btn whatif-reset" id="resetScenario" hidden>Reset</button>
+      </div>
+      <div class="whatif-result" id="whatifResult" hidden></div>
+    </section>
+
+    <footer class="footer-info">
+      <details class="sources-box">
+        <summary>Sources (CSE Citation-Sequence)</summary>
+        <ol class="sources-list">
+          <li>Durant SM, et al. The global decline of cheetah and what it means for conservation. Proc Natl Acad Sci USA. 2017;114(3):528-533.</li>
+          <li>Durant SM, et al. Acinonyx jubatus. IUCN Red List of Threatened Species. 2022.</li>
+          <li>Wilson AM, et al. Locomotion dynamics of hunting in wild cheetahs. Nature. 2013;498:185-189.</li>
+          <li>Wilson JW, et al. Cheetahs balance turn capacity with pace when chasing prey. Biol Lett. 2013;9:20130620.</li>
+          <li>Knobel S, et al. Does sex matter in the cheetah? Insights into the skeletal muscle of the fastest land animal. J Exp Biol. 2024;227(15).</li>
+          <li>Smithsonian's National Zoo and Conservation Biology Institute. Cheetah. nationalzoo.si.edu</li>
+          <li>San Diego Zoo Wildlife Alliance Library. Cheetah fact sheet. ielc.libguides.com</li>
+          <li>O'Brien SJ, et al. Conservation genetics of the cheetah. J Hered. 2017;108(6):671-677.</li>
+          <li>Dobrynin P, et al. Genomic legacy of the African cheetah. Genome Biol. 2015;16:277.</li>
+          <li>Kaelin CB, et al. Pigmentation patterns in domestic and wild cats. Science. 2012;337:1536-1541.</li>
+          <li>Hilborn A, et al. Cheetahs modify prey handling depending on risks from top predators. Behav Ecol Sociobiol. 2018.</li>
+          <li>Marker LL, et al. Twenty-five years of livestock guarding dog use across Namibian farmlands. J Vertebr Biol. 2021;70(1).</li>
+          <li>IUCN SSC Cat Specialist Group. Conservation status of cheetah. 2023.</li>
+          <li>Laurenson MK. High juvenile mortality in cheetahs (Acinonyx jubatus) and its consequences for maternal care. J Zool. 1994;234(3):387-408.</li>
+          <li>Hunter JS, Durant SM, Caro TM. To flee or not to flee: predator avoidance by cheetahs at kills. Behav Ecol Sociobiol. 2007;61(7):1033-1042.</li>
+          <li>Smirnova DS, Volodin IA, Demina TS, Volodina EV. Acoustic structure and contextual use of calls by captive male and female cheetahs (Acinonyx jubatus). PLOS ONE. 2016. doi:10.1371/journal.pone.0158546</li>
+        </ol>
+      </details>
+      <p class="bg-credit">
+        <a href="https://commons.wikimedia.org/wiki/File:Serengeti-Landscape-2012.JPG" target="_blank" rel="noopener noreferrer">Background photo: Bjørn Christian Tørrissen, CC BY-SA 3.0, Wikimedia Commons</a>
+      </p>
+    </footer>
+  </main>
+
+  <div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-hidden="true">
+    <div class="modal-card" id="modalCard">
+      <div class="modal-header">
+        <h2 class="modal-title" id="modalTitle"></h2>
+        <button type="button" class="close-btn" id="closeBtn" aria-label="Close popup">X</button>
+      </div>
+      <div class="photo-stage">
+        <div class="photo-wrap" id="photoWrap">
+          <div class="photo-status" id="photoStatus" hidden>Loading photo...</div>
+          <img id="modalImg" alt="">
+          <div class="photo-caption" id="modalText"></div>
+        </div>
+      </div>
+      <p class="photo-credit">
+        <a id="modalCredit" href="#" target="_blank" rel="noopener noreferrer"></a>
+      </p>
+      <div class="speed-box" id="speedBox" hidden>
+        <p class="speed-title">Wild hunt speed comparison (Wilson et al., 2013)</p>
+        <div class="speed-row">
+          <div class="speed-label"><span>Highway speed limit</span><span>65 mph</span></div>
+          <div class="speed-track"><div class="speed-fill" style="width: 100%; background-color: #888888;"></div></div>
+        </div>
+        <div class="speed-row">
+          <div class="speed-label"><span>Cheetah (recorded in wild hunts)</span><span>58 mph</span></div>
+          <div class="speed-track"><div class="speed-fill" style="width: 89.2%; background-color: #6b4f28;"></div></div>
+        </div>
+        <div class="speed-row">
+          <div class="speed-label"><span>Top human sprinter</span><span>~28 mph</span></div>
+          <div class="speed-track"><div class="speed-fill" style="width: 43.1%; background-color: #555555;"></div></div>
+        </div>
+        <p class="speed-note">Built for short, high-acceleration sprints—muscles burn ATP faster than oxygen arrives, so the cheetah has to stop and pant afterward.</p>
+      </div>
+      <div class="sound-box" id="soundBox" hidden>
+        <button type="button" class="sound-btn" id="modalSoundBtn">Play cheetah calls</button>
+        <p class="sound-note">Cheetahs have a rigid hyoid bone, so they cannot roar. Instead they purr, hiss, growl, chirr, meow, chirp, and howl.</p>
+        <p class="sound-credit">
+          <a href="https://commons.wikimedia.org/wiki/File:Acoustic-Structure-and-Contextual-Use-of-Calls-by-Captive-Male-and-Female-Cheetahs-(Acinonyx-pone.0158546.s001.oga" target="_blank" rel="noopener noreferrer">Audio: Smirnova et al. (2016), CC BY 4.0, Wikimedia Commons</a>
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <audio id="cheetahAudio" preload="none">
+    <source src="https://upload.wikimedia.org/wikipedia/commons/transcoded/c/ca/Acoustic-Structure-and-Contextual-Use-of-Calls-by-Captive-Male-and-Female-Cheetahs-%28Acinonyx-pone.0158546.s001.oga/Acoustic-Structure-and-Contextual-Use-of-Calls-by-Captive-Male-and-Female-Cheetahs-%28Acinonyx-pone.0158546.s001.oga.mp3" type="audio/mpeg">
+    <source src="https://upload.wikimedia.org/wikipedia/commons/c/ca/Acoustic-Structure-and-Contextual-Use-of-Calls-by-Captive-Male-and-Female-Cheetahs-%28Acinonyx-pone.0158546.s001.oga" type="audio/ogg">
+  </audio>
+
+  <script>
+    const boxes = [
+      {
+        id: "body",
+        name: "Body",
+        kind: "trait",
+        label: "sprint traits",
+        shortLabel: "traits",
+        arrow: false,
+        color: "#4a4033",
+        showSpeed: true,
+        text: "Flexible spine, grippy claws, a tail for steering and big lungs. Built for short, fast sprints, but too light to fight lions.",
+        photo: "https://commons.wikimedia.org/wiki/Special:FilePath/Cheetah_chase.jpg?width=800",
+        credit: "Hein waschefort, CC BY-SA 3.0, Wikimedia Commons",
+        creditUrl: "https://commons.wikimedia.org/wiki/File:Cheetah_chase.jpg"
+      },
+      {
+        id: "genes",
+        name: "Genes",
+        kind: "trait",
+        label: "low diversity",
+        shortLabel: "genes",
+        arrow: false,
+        color: "#4a4033",
+        text: "About 10,000 years ago cheetah numbers crashed, so today they are almost genetically identical. The rare striped \"king cheetah\" comes from a recessive mutation.",
+        photo: "https://commons.wikimedia.org/wiki/Special:FilePath/King_cheetah.jpg?width=800",
+        credit: "Steve Jurvetson, CC BY 2.0, Wikimedia Commons",
+        creditUrl: "https://commons.wikimedia.org/wiki/File:King_cheetah.jpg"
+      },
+      {
+        id: "cubs",
+        name: "Cubs",
+        kind: "trait",
+        label: "5% survive",
+        shortLabel: "5% survive",
+        arrow: false,
+        color: "#4a4033",
+        text: "Mothers raise 3–5 cubs alone for about 18 months. In one Serengeti study, fewer than 5% of cubs survived.",
+        photo: "https://commons.wikimedia.org/wiki/Special:FilePath/Cheetah_with_cubs_near_Ndutu_Lodge,_Serengeti_(17053229222).jpg?width=800",
+        credit: "Christoph Strässler, CC BY-SA 2.0, Wikimedia Commons",
+        creditUrl: "https://commons.wikimedia.org/wiki/File:Cheetah_with_cubs_near_Ndutu_Lodge,_Serengeti_(17053229222).jpg"
+      },
+      {
+        id: "lion",
+        name: "Lion",
+        kind: "threat",
+        label: "steals kills,\neats cubs",
+        shortLabel: "eats\ncubs",
+        arrow: true,
+        color: "#8c2f2f",
+        text: "Lions and hyenas steal about 11% of cheetah kills and are the main killers of cheetah cubs.",
+        photo: "https://commons.wikimedia.org/wiki/Special:FilePath/Lion_(Panthera_leo)_male_Serengeti.jpg?width=800",
+        credit: "Charles J. Sharp, CC BY-SA 4.0, Wikimedia Commons",
+        creditUrl: "https://commons.wikimedia.org/wiki/File:Lion_(Panthera_leo)_male_Serengeti.jpg"
+      },
+      {
+        id: "cheetah",
+        name: "Cheetah",
+        center: true,
+        showSound: true,
+        text: "The fastest land animal and one of Africa's most threatened big cats. About 7,100 are left in the wild.",
+        photo: "https://commons.wikimedia.org/wiki/Special:FilePath/Close-up_portrait_of_a_cheetah_in_Okonjima_Nature_Reserve,_Namibia,_2007.jpg?width=800",
+        credit: "Josep M. Gracia, CC BY-SA 4.0, Wikimedia Commons",
+        creditUrl: "https://commons.wikimedia.org/wiki/File:Close-up_portrait_of_a_cheetah_in_Okonjima_Nature_Reserve,_Namibia,_2007.jpg"
+      },
+      {
+        id: "hyena",
+        name: "Spotted Hyena",
+        kind: "threat",
+        label: "steals kills",
+        shortLabel: "steals\nkills",
+        arrow: true,
+        color: "#8c2f2f",
+        text: "Another kill thief. A cheetah can't risk an injury, so it eats fast or gives up its food.",
+        photo: "https://commons.wikimedia.org/wiki/Special:FilePath/Spotted_hyena_(Crocuta_crocuta)_gnawing_bones_Serengeti.jpg?width=800",
+        credit: "Charles J. Sharp, CC BY-SA 4.0, Wikimedia Commons",
+        creditUrl: "https://commons.wikimedia.org/wiki/File:Spotted_hyena_(Crocuta_crocuta)_gnawing_bones_Serengeti.jpg"
+      },
+      {
+        id: "gazelle",
+        name: "Gazelle",
+        kind: "help",
+        label: "energy",
+        shortLabel: "energy",
+        arrow: true,
+        color: "#3b6337",
+        text: "The cheetah's main prey. Energy flows from grass to gazelle to cheetah.",
+        photo: "https://commons.wikimedia.org/wiki/Special:FilePath/Serengeti_Thomson's_gazelle_(Eudorcas_thomsonii_nasalis)_male_Serengeti.jpg?width=800",
+        credit: "Charles J. Sharp, CC BY-SA 4.0, Wikimedia Commons",
+        creditUrl: "https://commons.wikimedia.org/wiki/File:Serengeti_Thomson's_gazelle_(Eudorcas_thomsonii_nasalis)_male_Serengeti.jpg"
+      },
+      {
+        id: "farmland",
+        name: "Farmland",
+        kind: "threat",
+        label: "kills over livestock",
+        shortLabel: "conflict",
+        arrow: true,
+        color: "#8c2f2f",
+        text: "Most cheetahs live outside protected parks, on farmland. Farmers sometimes kill them to protect livestock.",
+        photo: "https://commons.wikimedia.org/wiki/Special:FilePath/Herd_of_goats_at_government_farm_in_Namibia.jpg?width=800",
+        credit: "GIZ, CC BY-SA 4.0, Wikimedia Commons",
+        creditUrl: "https://commons.wikimedia.org/wiki/File:Herd_of_goats_at_government_farm_in_Namibia.jpg"
+      },
+      {
+        id: "dogs",
+        name: "Guarding Dogs",
+        kind: "help",
+        label: "fewer killed",
+        shortLabel: "helps",
+        arrow: true,
+        color: "#3b6337",
+        text: "The Cheetah Conservation Fund gave 634 guard dogs to farmers in Namibia. Livestock losses dropped for 91% of them, so fewer cheetahs get killed.",
+        photo: "https://commons.wikimedia.org/wiki/Special:FilePath/KangalT%C3%BCrkiyede.jpg?width=800",
+        credit: "friend of tr:user:Onur1991, CC BY-SA 3.0, Wikimedia Commons",
+        creditUrl: "https://commons.wikimedia.org/wiki/File:KangalT%C3%BCrkiyede.jpg"
+      }
+    ];
+
+    const scenarios = {
+      "no-lions": {
+        removed: ["lion"],
+        highlight: ["cubs", "cheetah", "gazelle", "hyena"],
+        text: "If lions disappeared, fewer cubs would be killed and fewer kills stolen, so cheetah numbers could rise and put more pressure on gazelles (a trophic cascade). Spotted hyenas and farmland conflict would still limit cheetah numbers."
+      },
+      "more-farms": {
+        removed: [],
+        highlight: ["farmland", "cheetah", "genes", "dogs"],
+        text: "If farms expand, open savanna splits into smaller patches. Cheetahs run into livestock more often, raising conflict with farmers, and isolated groups lose even more genetic diversity through inbreeding."
+      },
+      "more-dogs": {
+        removed: [],
+        highlight: ["dogs", "farmland", "cheetah", "cubs"],
+        text: "If more farms get guarding dogs, livestock losses drop (91% of farmers in the CCF program saw fewer losses). Farmers kill fewer adult cheetahs, giving mothers a better chance to raise their cubs."
+      }
+    };
+
+    const mapWrap = document.getElementById("mapWrap");
+    const mapGrid = document.getElementById("mapGrid");
+    const mapLines = document.getElementById("mapLines");
+    const modalBackdrop = document.getElementById("modalBackdrop");
+    const modalTitle = document.getElementById("modalTitle");
+    const photoWrap = document.getElementById("photoWrap");
+    const modalImg = document.getElementById("modalImg");
+    const modalText = document.getElementById("modalText");
+    const modalCredit = document.getElementById("modalCredit");
+    const photoStatus = document.getElementById("photoStatus");
+    const speedBox = document.getElementById("speedBox");
+    const soundBox = document.getElementById("soundBox");
+    const headerSoundBtn = document.getElementById("headerSoundBtn");
+    const modalSoundBtn = document.getElementById("modalSoundBtn");
+    const cheetahAudio = document.getElementById("cheetahAudio");
+    const closeBtn = document.getElementById("closeBtn");
+    const scenarioButtons = document.querySelectorAll(".whatif-btn[data-scenario]");
+    const resetScenarioBtn = document.getElementById("resetScenario");
+    const whatifResult = document.getElementById("whatifResult");
+
+    let lastTrigger = null;
+    const boxElements = {};
+
+    function updateSoundButtons(isPlaying) {
+      headerSoundBtn.classList.toggle("is-playing", isPlaying);
+      modalSoundBtn.classList.toggle("is-playing", isPlaying);
+      headerSoundBtn.textContent = isPlaying ? "Stop cheetah sound" : "Hear cheetah sounds";
+      modalSoundBtn.textContent = isPlaying ? "Stop cheetah sound" : "Play cheetah calls";
+    }
+
+    function toggleCheetahSound() {
+      if (!cheetahAudio.paused) {
+        cheetahAudio.pause();
+        cheetahAudio.currentTime = 0;
+        updateSoundButtons(false);
+        return;
+      }
+      cheetahAudio.currentTime = 0;
+      const playPromise = cheetahAudio.play();
+      if (playPromise && typeof playPromise.then === "function") {
+        playPromise.then(() => {
+          updateSoundButtons(true);
+        }).catch(() => {
+          updateSoundButtons(false);
+        });
+      } else {
+        updateSoundButtons(true);
+      }
+    }
+
+    headerSoundBtn.addEventListener("click", toggleCheetahSound);
+    modalSoundBtn.addEventListener("click", toggleCheetahSound);
+    cheetahAudio.addEventListener("ended", () => updateSoundButtons(false));
+    cheetahAudio.addEventListener("error", () => updateSoundButtons(false));
+
+    boxes.forEach((item) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      let cls = "box";
+      if (item.center) {
+        cls += " box-center";
+      } else if (item.kind === "threat") {
+        cls += " box-threat";
+      } else if (item.kind === "help") {
+        cls += " box-help";
+      }
+      btn.className = cls;
+      btn.textContent = item.name;
+      btn.dataset.id = item.id;
+      btn.addEventListener("click", () => openModal(item, btn));
+      mapGrid.appendChild(btn);
+      boxElements[item.id] = btn;
+    });
+
+    function getEdgePoint(cx, cy, w, h, dx, dy) {
+      const tx = dx !== 0 ? (w / 2) / Math.abs(dx) : Infinity;
+      const ty = dy !== 0 ? (h / 2) / Math.abs(dy) : Infinity;
+      const t = Math.min(tx, ty);
+      return {
+        x: cx + dx * t,
+        y: cy + dy * t
+      };
+    }
+
+    function addMarker(defs, id, color) {
+      const marker = document.createElementNS("http://www.w3.org/2000/svg", "marker");
+      marker.setAttribute("id", id);
+      marker.setAttribute("viewBox", "0 0 10 10");
+      marker.setAttribute("refX", "8");
+      marker.setAttribute("refY", "5");
+      marker.setAttribute("markerWidth", "6");
+      marker.setAttribute("markerHeight", "6");
+      marker.setAttribute("orient", "auto-start-reverse");
+      const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      path.setAttribute("d", "M 0 1.5 L 9 5 L 0 8.5 z");
+      path.setAttribute("fill", color);
+      marker.appendChild(path);
+      defs.appendChild(marker);
+    }
+
+    function drawLabeledSegment(x1, y1, x2, y2, color, hasArrow, labelText, labelOffsetY, isSmall, dashed) {
+      const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+      line.setAttribute("x1", x1);
+      line.setAttribute("y1", y1);
+      line.setAttribute("x2", x2);
+      line.setAttribute("y2", y2);
+      line.setAttribute("stroke", color);
+      line.setAttribute("stroke-width", "2");
+      if (dashed) {
+        line.setAttribute("stroke-dasharray", "5 4");
+      }
+      if (hasArrow) {
+        const markerId = color === "#8c2f2f" ? "arrow-threat" : "arrow-help";
+        line.setAttribute("marker-end", "url(#" + markerId + ")");
+      }
+      mapLines.appendChild(line);
+
+      if (labelText) {
+        const lines = labelText.split("\n");
+        const mx = (x1 + x2) / 2;
+        const my = (y1 + y2) / 2 + (labelOffsetY || 0);
+        const fontSize = isSmall ? 8.5 : 11;
+        const lineHeight = isSmall ? 10 : 13;
+        const startY = my - ((lines.length - 1) * lineHeight) / 2;
+
+        const text = document.createElementNS("http://www.w3.org/2000/svg", "text");
+        text.setAttribute("x", mx);
+        text.setAttribute("y", startY);
+        text.setAttribute("text-anchor", "middle");
+        text.setAttribute("dominant-baseline", "central");
+        text.setAttribute("font-family", "Arial, Helvetica, sans-serif");
+        text.setAttribute("font-size", String(fontSize));
+        text.setAttribute("font-weight", "bold");
+        text.setAttribute("fill", color);
+
+        lines.forEach((lineStr, idx) => {
+          const tspan = document.createElementNS("http://www.w3.org/2000/svg", "tspan");
+          tspan.setAttribute("x", mx);
+          if (idx > 0) {
+            tspan.setAttribute("dy", String(lineHeight));
+          }
+          tspan.textContent = lineStr;
+          text.appendChild(tspan);
+        });
+
+        mapLines.appendChild(text);
+        const bb = text.getBBox();
+        const padX = isSmall ? 2 : 5;
+        const padY = 2;
+        const bg = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+        bg.setAttribute("x", bb.x - padX);
+        bg.setAttribute("y", bb.y - padY);
+        bg.setAttribute("width", bb.width + padX * 2);
+        bg.setAttribute("height", bb.height + padY * 2);
+        bg.setAttribute("fill", "rgba(246, 241, 231, 0.92)");
+        mapLines.insertBefore(bg, text);
+      }
+    }
+
+    function drawLines() {
+      const centerBtn = boxElements["cheetah"];
+      if (!centerBtn) return;
+
+      const wrapRect = mapWrap.getBoundingClientRect();
+      const centerRect = centerBtn.getBoundingClientRect();
+      const cx1 = centerRect.left + centerRect.width / 2 - wrapRect.left;
+      const cy1 = centerRect.top + centerRect.height / 2 - wrapRect.top;
+      const isSmall = wrapRect.width < 540;
+
+      mapLines.setAttribute("viewBox", "0 0 " + wrapRect.width + " " + wrapRect.height);
+      mapLines.innerHTML = "";
+
+      const defs = document.createElementNS("http://www.w3.org/2000/svg", "defs");
+      addMarker(defs, "arrow-threat", "#8c2f2f");
+      addMarker(defs, "arrow-help", "#3b6337");
+      mapLines.appendChild(defs);
+
+      boxes.forEach((item) => {
+        if (item.center) return;
+        const btn = boxElements[item.id];
+        const rect = btn.getBoundingClientRect();
+        const cx2 = rect.left + rect.width / 2 - wrapRect.left;
+        const cy2 = rect.top + rect.height / 2 - wrapRect.top;
+
+        // Arrow points FROM outer box TO Cheetah when item.arrow is true
+        const dx = cx1 - cx2;
+        const dy = cy1 - cy2;
+        const start = getEdgePoint(cx2, cy2, rect.width, rect.height, dx, dy);
+        const end = getEdgePoint(cx1, cy1, centerRect.width, centerRect.height, -dx, -dy);
+
+        const label = isSmall ? item.shortLabel : item.label;
+        drawLabeledSegment(start.x, start.y, end.x, end.y, item.color, item.arrow, label, 0, isSmall, false);
+      });
+
+      // Connect Guarding Dogs -> Farmland ("protects livestock") along the bottom row
+      const dogsRect = boxElements["dogs"].getBoundingClientRect();
+      const farmRect = boxElements["farmland"].getBoundingClientRect();
+      const dCx = dogsRect.left + dogsRect.width / 2 - wrapRect.left;
+      const dCy = dogsRect.top + dogsRect.height / 2 - wrapRect.top;
+      const fCx = farmRect.left + farmRect.width / 2 - wrapRect.left;
+      const fCy = farmRect.top + farmRect.height / 2 - wrapRect.top;
+      const startDF = getEdgePoint(dCx, dCy, dogsRect.width, dogsRect.height, fCx - dCx, fCy - dCy);
+      const endDF = getEdgePoint(fCx, fCy, farmRect.width, farmRect.height, dCx - fCx, dCy - fCy);
+      const dfLabel = isSmall ? "protects" : "protects\nlivestock";
+      drawLabeledSegment(startDF.x, startDF.y, endDF.x, endDF.y, "#3b6337", true, dfLabel, isSmall ? 34 : 20, isSmall, true);
+    }
+
+    function applyScenario(key) {
+      const sc = scenarios[key];
+      if (!sc) return;
+
+      scenarioButtons.forEach((btn) => {
+        btn.classList.toggle("is-active", btn.dataset.scenario === key);
+      });
+      resetScenarioBtn.hidden = false;
+      whatifResult.textContent = sc.text;
+      whatifResult.hidden = false;
+
+      boxes.forEach((item) => {
+        const el = boxElements[item.id];
+        el.classList.remove("is-dimmed", "is-highlighted", "is-removed");
+        if (sc.removed.includes(item.id)) {
+          el.classList.add("is-removed");
+        } else if (sc.highlight.includes(item.id)) {
+          el.classList.add("is-highlighted");
+        } else {
+          el.classList.add("is-dimmed");
+        }
+      });
+    }
+
+    function resetScenario() {
+      scenarioButtons.forEach((btn) => btn.classList.remove("is-active"));
+      resetScenarioBtn.hidden = true;
+      whatifResult.hidden = true;
+      whatifResult.textContent = "";
+      boxes.forEach((item) => {
+        boxElements[item.id].classList.remove("is-dimmed", "is-highlighted", "is-removed");
+      });
+    }
+
+    scenarioButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (btn.classList.contains("is-active")) {
+          resetScenario();
+        } else {
+          applyScenario(btn.dataset.scenario);
+        }
+      });
+    });
+
+    resetScenarioBtn.addEventListener("click", resetScenario);
+
+    function openModal(item, triggerEl) {
+      lastTrigger = triggerEl;
+      modalTitle.textContent = item.name;
+      modalText.textContent = item.text;
+      modalCredit.textContent = item.credit;
+      modalCredit.href = item.creditUrl;
+      speedBox.hidden = !item.showSpeed;
+      soundBox.hidden = !item.showSound;
+
+      if (modalImg.getAttribute("src") === item.photo && modalImg.complete && modalImg.naturalWidth > 0) {
+        photoWrap.classList.remove("is-loading", "is-error");
+        photoStatus.hidden = true;
+        modalImg.hidden = false;
+      } else {
+        photoWrap.classList.add("is-loading");
+        photoWrap.classList.remove("is-error");
+        photoStatus.textContent = "Loading photo...";
+        photoStatus.hidden = false;
+        modalImg.hidden = true;
+        modalImg.alt = item.name;
+        modalImg.src = item.photo;
+      }
+
+      modalBackdrop.classList.add("is-open");
+      modalBackdrop.setAttribute("aria-hidden", "false");
+      closeBtn.focus();
+    }
+
+    function closeModal() {
+      modalBackdrop.classList.remove("is-open");
+      modalBackdrop.setAttribute("aria-hidden", "true");
+      if (lastTrigger) {
+        lastTrigger.focus();
+        lastTrigger = null;
+      }
+    }
+
+    modalImg.addEventListener("load", () => {
+      photoWrap.classList.remove("is-loading", "is-error");
+      photoStatus.hidden = true;
+      modalImg.hidden = false;
+    });
+
+    modalImg.addEventListener("error", () => {
+      photoWrap.classList.remove("is-loading");
+      photoWrap.classList.add("is-error");
+      modalImg.hidden = true;
+      photoStatus.textContent = "Could not load photo.";
+      photoStatus.hidden = false;
+    });
+
+    closeBtn.addEventListener("click", closeModal);
+
+    modalBackdrop.addEventListener("click", (event) => {
+      if (event.target === modalBackdrop) {
+        closeModal();
+      }
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && modalBackdrop.classList.contains("is-open")) {
+        closeModal();
+      }
+    });
+
+    window.addEventListener("resize", drawLines);
+    window.addEventListener("load", drawLines);
+    if (window.ResizeObserver) {
+      new ResizeObserver(drawLines).observe(mapWrap);
+    }
+    drawLines();
+  </script>
+</body>
+</html>
